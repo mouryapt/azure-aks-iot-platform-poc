@@ -1,0 +1,45 @@
+{
+  "displayName": "Windows 11 IoT Enterprise - Biometric Device Compliance",
+  "description": "Compliance baseline for Windows 11 IoT Enterprise devices running biometric capture software in government environments",
+  "platform": "windows10AndLater",
+  "scheduledActionsForRule": [
+    {
+      "ruleName": "PasswordRequired",
+      "scheduledActionConfigurations": [
+        {
+          "actionType": "block",
+          "gracePeriodHours": 0
+        }
+      ]
+    }
+  ],
+  "deviceCompliancePolicySettings": {
+    "osMinimumVersion": "10.0.22621",
+    "osMaximumVersion": null,
+    "secureBootEnabled": true,
+    "bitLockerEnabled": true,
+    "tpmRequired": true,
+    "tpmMinimumVersion": "2.0",
+    "antivirusRequired": true,
+    "antiSpywareRequired": true,
+    "defenderEnabled": true,
+    "defenderVersion": null,
+    "firewallEnabled": true,
+    "passwordRequired": true,
+    "passwordMinimumLength": 12,
+    "passwordRequiredType": "alphanumeric",
+    "passwordExpirationDays": 90,
+    "passwordPreviousPasswordBlockCount": 5,
+    "storageRequireEncryption": true,
+    "activeFirewallRequired": true,
+    "codeIntegrityEnabled": true
+  },
+  "assignments": [
+    {
+      "target": {
+        "@odata.type": "#microsoft.graph.groupAssignmentTarget",
+        "groupId": "PLACEHOLDER-BIOMETRIC-DEVICE-GROUP-ID"
+      }
+    }
+  ]
+}

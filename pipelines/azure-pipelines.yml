@@ -1,0 +1,89 @@
+###############################################################################
+# Azure DevOps CI/CD Pipeline - Biometric API
+# Build, scan, push to ACR, deploy to AKS via App Gateway
+###############################################################################
+
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - app/**
+      - k8s/**
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  acrName: 'acriotplatformdev'
+  acrLoginServer: '$(acrName).azurecr.io'
+  imageName: 'biometric-api'
+  imageTag: '$(Build.BuildId)'
+  aksCluster: 'aks-iotplatform-dev'
+  aksResourceGroup: 'rg-iot-platform-poc'
+
+stages:
+  - stage: Build
+    displayName: 'Build & Push Container Image'
+    jobs:
+      - job: BuildAndPush
+        displayName: 'Docker Build, Scan & Push'
+        steps:
+          - task: Docker@2
+            displayName: 'Build Docker Image'
+            inputs:
+              containerRegistry: 'azure-acr-connection'
+              repository: '$(imageName)'
+              command: 'build'
+              Dockerfile: 'app/Dockerfile'
+              buildContext: 'app/'
+              tags: |
+                $(imageTag)
+                latest
+
+          - script: |
+              docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+                aquasec/trivy:latest image --exit-code 1 --severity HIGH,CRITICAL \
+                $(acrLoginServer)/$(imageName):$(imageTag)
+            displayName: 'Trivy Security Scan'
+            continueOnError: false
+
+          - task: Docker@2
+            displayName: 'Push to ACR'
+            inputs:
+              containerRegistry: 'azure-acr-connection'
+              repository: '$(imageName)'
+              command: 'push'
+              tags: |
+                $(imageTag)
+                latest
+
+  - stage: Deploy
+    displayName: 'Deploy to AKS'
+    dependsOn: Build
+    condition: succeeded()
+    jobs:
+      - deployment: DeployToAKS
+        displayName: 'Deploy Biometric API to AKS'
+        environment: 'production'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: KubernetesManifest@0
+                  displayName: 'Deploy K8s Manifests'
+                  inputs:
+                    action: 'deploy'
+                    kubernetesServiceConnection: 'aks-service-connection'
+                    namespace: 'default'
+                    manifests: |
+                      k8s/deployment.yaml
+                      k8s/service.yaml
+                      k8s/ingress.yaml
+                      k8s/network-policy.yaml
+                    containers: '$(acrLoginServer)/$(imageName):$(imageTag)'
+
+                - script: |
+                    kubectl rollout status deployment/biometric-api --timeout=120s
+                  displayName: 'Verify Deployment Rollout'

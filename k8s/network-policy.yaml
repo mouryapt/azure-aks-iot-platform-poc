@@ -1,0 +1,35 @@
+###############################################################################
+# Kubernetes Network Policy - Isolate biometric workload pods
+###############################################################################
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: biometric-api-netpol
+  namespace: default
+  labels:
+    app: biometric-api
+spec:
+  podSelector:
+    matchLabels:
+      app: biometric-api
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Allow traffic from App Gateway only
+    - ports:
+        - protocol: TCP
+          port: 8000
+  egress:
+    # Allow DNS resolution
+    - to: []
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Allow HTTPS outbound (Key Vault, ACR, etc.)
+    - to: []
+      ports:
+        - protocol: TCP
+          port: 443

@@ -1,0 +1,33 @@
+{
+  "displayName": "IoT Biometric Devices - Production Update Ring",
+  "description": "Windows Update ring for production IoT biometric devices. Defers feature updates by 30 days and quality updates by 7 days to ensure stability in government environments.",
+  "platform": "windows10AndLater",
+  "featureUpdatesDeferralPeriodInDays": 30,
+  "qualityUpdatesDeferralPeriodInDays": 7,
+  "microsoftUpdateServiceAllowed": true,
+  "driversExcluded": false,
+  "qualityUpdatesPauseExpiryDateTime": null,
+  "featureUpdatesPauseExpiryDateTime": null,
+  "businessReadyUpdatesOnly": "businessReadyOnly",
+  "automaticUpdateMode": "autoInstallAtMaintenanceTime",
+  "activeHoursStart": "08:00:00",
+  "activeHoursEnd": "18:00:00",
+  "scheduledInstallDay": "everyDay",
+  "scheduledInstallTime": "03:00:00",
+  "deliveryOptimizationMode": "httpWithPeeringNat",
+  "userPauseAccess": "disabled",
+  "userWindowsUpdateScanAccess": "disabled",
+  "updateNotificationLevel": "restartWarningsOnly",
+  "deadlineForFeatureUpdatesInDays": 14,
+  "deadlineForQualityUpdatesInDays": 7,
+  "deadlineGracePeriodInDays": 2,
+  "postponeRebootUntilAfterDeadline": true,
+  "assignments": [
+    {
+      "target": {
+        "@odata.type": "#microsoft.graph.groupAssignmentTarget",
+        "groupId": "PLACEHOLDER-BIOMETRIC-DEVICE-GROUP-ID"
+      }
+    }
+  ]
+}

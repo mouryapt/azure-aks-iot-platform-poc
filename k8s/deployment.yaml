@@ -1,0 +1,81 @@
+###############################################################################
+# Kubernetes Deployment - Biometric API (AKS + App Gateway Backend)
+###############################################################################
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: biometric-api
+  namespace: default
+  labels:
+    app: biometric-api
+    version: "1.0"
+    managed-by: terraform
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: biometric-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: biometric-api
+        version: "1.0"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: biometric-api
+          # PLACEHOLDER: replace with your ACR login server
+          image: acriotplatformdev.azurecr.io/biometric-api:latest
+          ports:
+            - containerPort: 8000
+              protocol: TCP
+          env:
+            - name: FLASK_ENV
+              value: "production"
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            failureThreshold: 30
+            periodSeconds: 2
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
